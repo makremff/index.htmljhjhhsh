@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEGATASK Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .header h1 {
+            color: #25D366;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .card {
+            background-color: #1E1E1E;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            color: #25D366;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+        
+        .user-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .info-label {
+            color: #999;
+        }
+        
+        .info-value {
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .shib-balance {
+            color: #25D366;
+        }
+        
+        .ads-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .ads-box {
+            background-color: #252525;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .ads-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #25D366;
+        }
+        
+        .ads-label {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .btn {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #1da851;
+        }
+        
+        .btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        
+        .btn-withdraw {
+            background-color: #ff6b6b;
+        }
+        
+        .btn-withdraw:hover {
+            background-color: #ff5252;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .draw-section {
+            text-align: center;
+        }
+        
+        .draw-description {
+            color: #ccc;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: #1E1E1E;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .modal-title {
+            color: #25D366;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #252525;
+            border: 1px solid #333;
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-cancel {
+            background-color: #555;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #25D366;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>MEGATASK BOT</h1>
+        </div>
+        
+        <div class="card">
+            <div class="section-title">Lucky Draw</div>
+            <div class="user-info">
+                <div class="info-label">ID:</div>
+                <div class="info-value" id="user-id">7741750541</div>
+                
+                <div class="info-label">BALANCE:</div>
+                <div class="info-value shib-balance" id="user-balance">11510.00 SHIB</div>
+                
+                <div class="info-label">CARDS:</div>
+                <div class="info-value">3</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="section-title">Watch Ads & Earn</div>
+            <div class="ads-section">
+                <div class="ads-box">
+                    <div class="ads-number" id="total-watched">0</div>
+                    <div class="ads-label">Total Watched</div>
+                </div>
+                <div class="ads-box">
+                    <div class="ads-number" id="ads-left">100</div>
+                    <div class="ads-label">Left Today</div>
+                </div>
+                <div class="ads-box">
+                    <div class="ads-number">10.00</div>
+                    <div class="ads-label">Reward/Ad</div>
+                </div>
+            </div>
+            <button class="btn" id="watch-ad-btn">Watch Ad Now</button>
+        </div>
+        
+        <div class="card">
+            <button class="btn" id="withdraw-btn">Withdraw</button>
+            <button class="btn" id="invite-btn">Invite</button>
+            <button class="btn" id="lucky-draw-btn">Lucky Draw</button>
+        </div>
+        
+        <div class="card">
+            <div class="section-title">Participate in drawing and win big</div>
+            <p class="draw-description">Join our exciting drawing competition for a chance to win amazing prizes!</p>
+            <button class="btn" id="participate-btn">Participate Now</button>
+        </div>
+    </div>
+    
+    <!-- Withdraw Modal -->
+    <div class="modal hidden" id="withdraw-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Withdraw SHIB</h2>
+            <p>Minimum withdrawal: 10000 SHIB</p>
+            <input type="text" class="input-field" id="wallet-address" placeholder="Enter your SHIB wallet address">
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" id="cancel-withdraw">Cancel</button>
+                <button class="btn" id="confirm-withdraw">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification hidden" id="notification"></div>
+    
+    <script>
+        // User data
+        const userData = {
+            id: '7741750541',
+            balance: 11510.00,
+            adsWatched: 0,
+            adsLeft: 100,
+            lastReset: Date.now()
+        };
+        
+        // DOM Elements
+        const userIdElement = document.getElementById('user-id');
+        const userBalanceElement = document.getElementById('user-balance');
+        const totalWatchedElement = document.getElementById('total-watched');
+        const adsLeftElement = document.getElementById('ads-left');
+        const watchAdBtn = document.getElementById('watch-ad-btn');
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        const inviteBtn = document.getElementById('invite-btn');
+        const luckyDrawBtn = document.getElementById('lucky-draw-btn');
+        const participateBtn = document.getElementById('participate-btn');
+        const withdrawModal = document.getElementById('withdraw-modal');
+        const walletAddressInput = document.getElementById('wallet-address');
+        const cancelWithdrawBtn = document.getElementById('cancel-withdraw');
+        const confirmWithdrawBtn = document.getElementById('confirm-withdraw');
+        const notification = document.getElementById('notification');
+        
+        // Initialize the UI
+        function initUI() {
+            userIdElement.textContent = userData.id;
+            updateBalance();
+            totalWatchedElement.textContent = userData.adsWatched;
+            adsLeftElement.textContent = userData.adsLeft;
+            
+            // Check if withdrawal should be enabled
+            if (userData.balance >= 10000) {
+                withdrawBtn.classList.remove('hidden');
+            } else {
+                withdrawBtn.classList.add('hidden');
+            }
+            
+            // Check if ads are available for today
+            if (userData.adsLeft <= 0) {
+                watchAdBtn.disabled = true;
+                watchAdBtn.textContent = 'Daily Limit Reached';
+            }
+        }
+        
+        // Update balance display
+        function updateBalance() {
+            userBalanceElement.textContent = userData.balance.toFixed(2) + ' SHIB';
+        }
+        
+        // Show notification
+        function showNotification(message, duration = 3000) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+        
+        // Watch ad event
+        watchAdBtn.addEventListener('click', () => {
+            if (userData.adsLeft > 0) {
+                userData.adsWatched++;
+                userData.adsLeft--;
+                userData.balance += 10.00;
+                
+                totalWatchedElement.textContent = userData.adsWatched;
+                adsLeftElement.textContent = userData.adsLeft;
+                updateBalance();
+                
+                if (userData.adsLeft <= 0) {
+                    watchAdBtn.disabled = true;
+                    watchAdBtn.textContent = 'Daily Limit Reached';
+                }
+                
+                // Show withdrawal button if balance is sufficient
+                if (userData.balance >= 10000) {
+                    withdrawBtn.classList.remove('hidden');
+                }
+                
+                showNotification('+10 SHIB earned for watching an ad!');
+            }
+        });
+        
+        // Withdraw button event
+        withdrawBtn.addEventListener('click', () => {
+            if (userData.balance >= 10000) {
+                withdrawModal.classList.remove('hidden');
+            } else {
+                showNotification('Minimum withdrawal is 10000 SHIB');
+            }
+        });
+        
+        // Cancel withdraw event
+        cancelWithdrawBtn.addEventListener('click', () => {
+            withdrawModal.classList.add('hidden');
+            walletAddressInput.value = '';
+        });
+        
+        // Confirm withdraw event
+        confirmWithdrawBtn.addEventListener('click', () => {
+            const walletAddress = walletAddressInput.value.trim();
+            
+            if (!walletAddress) {
+                showNotification('Please enter your SHIB wallet address');
+                return;
+            }
+            
+            // Simple validation for SHIB address (this is just a basic check)
+            if (walletAddress.length < 10) {
+                showNotification('Please enter a valid SHIB wallet address');
+                return;
+            }
+            
+            // Process withdrawal
+            userData.balance = 0;
+            updateBalance();
+            withdrawModal.classList.add('hidden');
+            walletAddressInput.value = '';
+            withdrawBtn.classList.add('hidden');
+            
+            showNotification('Withdrawal request submitted successfully!');
+        });
+        
+        // Invite button event
+        inviteBtn.addEventListener('click', () => {
+            showNotification('Invite link copied to clipboard!');
+            // In a real Telegram Mini App, you would use the Telegram API to share the invite link
+        });
+        
+        // Lucky Draw button event
+        luckyDrawBtn.addEventListener('click', () => {
+            showNotification('Lucky Draw feature coming soon!');
+        });
+        
+        // Participate button event
+        participateBtn.addEventListener('click', () => {
+            showNotification('Participation confirmed! Good luck!');
+        });
+        
+        // Initialize the app
+        initUI();
+    </script>
+</body>
+</html>
